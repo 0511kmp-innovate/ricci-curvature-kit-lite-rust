@@ -1,0 +1,16 @@
+{
+  "asitVersion": "0.8",
+  "permanentId": "001-ollivier-and-forman-ricci-curvature",
+  "repoNumber": 1,
+  "stack": "rust",
+  "edition": "lite",
+  "pipelineStages": [
+    "Graph adapters",
+    "validated graph",
+    "curvature kernels",
+    "result API"
+  ],
+  "verificationStrategy": "Known-graph unit tests; property tests; sparse/dense benchmarks",
+  "dagAcyclic": true,
+  "invariant": "IncorrectReuse == 0"
+}

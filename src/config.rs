@@ -1,0 +1,58 @@
+pub const MAX_CACHE_ENTRIES: usize = 2048;
+pub const MAX_BATCH_LIMIT: usize = 64;
+pub const EPSILON_FLOOR: f64 = 1e-9;
+pub const PARTITION_COUNT: usize = 2;
+
+#[derive(Debug, Clone, Copy)]
+pub struct RuleVector { pub rule_id: u32, pub stage_tag: &'static str, pub min_primary: f64, pub max_primary: f64, pub weight: f64, pub threshold: f64, pub ceiling: f64, pub action: &'static str }
+
+pub const PROFILE_PRESETS: &[RuleVector] = &[
+    RuleVector { rule_id: 1, stage_tag: "config_000", min_primary: 32.00, max_primary: 3496.00, weight: 0.8690, threshold: 0.6070, ceiling: 2229.0, action: "ALLOW" },
+    RuleVector { rule_id: 2, stage_tag: "config_001", min_primary: 23.50, max_primary: 1438.50, weight: 0.5040, threshold: 0.0720, ceiling: 6588.0, action: "CLAMP" },
+    RuleVector { rule_id: 3, stage_tag: "config_002", min_primary: 23.00, max_primary: 845.00, weight: 0.9040, threshold: 0.5120, ceiling: 6251.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 4, stage_tag: "config_003", min_primary: 14.50, max_primary: 3288.50, weight: 0.5390, threshold: 0.8770, ceiling: 1109.0, action: "DENY" },
+    RuleVector { rule_id: 5, stage_tag: "config_004", min_primary: 14.00, max_primary: 2695.00, weight: 0.9390, threshold: 0.4180, ceiling: 772.0, action: "ALLOW" },
+    RuleVector { rule_id: 6, stage_tag: "config_005", min_primary: 5.50, max_primary: 638.50, weight: 0.5730, threshold: 0.7820, ceiling: 5130.0, action: "CLAMP" },
+    RuleVector { rule_id: 7, stage_tag: "config_006", min_primary: 5.00, max_primary: 4545.00, weight: 0.9740, threshold: 0.3230, ceiling: 4793.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 8, stage_tag: "config_007", min_primary: 56.50, max_primary: 2548.50, weight: 0.6080, threshold: 0.6880, ceiling: 9152.0, action: "DENY" },
+    RuleVector { rule_id: 9, stage_tag: "config_008", min_primary: 56.00, max_primary: 1955.00, weight: 0.1590, threshold: 0.2280, ceiling: 8814.0, action: "ALLOW" },
+    RuleVector { rule_id: 10, stage_tag: "config_009", min_primary: 47.50, max_primary: 4397.50, weight: 0.6430, threshold: 0.5930, ceiling: 3673.0, action: "CLAMP" },
+    RuleVector { rule_id: 11, stage_tag: "config_010", min_primary: 47.00, max_primary: 3805.00, weight: 0.1940, threshold: 0.1340, ceiling: 3336.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 12, stage_tag: "config_011", min_primary: 38.50, max_primary: 1747.50, weight: 0.6780, threshold: 0.4980, ceiling: 7694.0, action: "DENY" },
+    RuleVector { rule_id: 13, stage_tag: "config_012", min_primary: 38.00, max_primary: 1155.00, weight: 0.2290, threshold: 0.9390, ceiling: 7357.0, action: "ALLOW" },
+    RuleVector { rule_id: 14, stage_tag: "config_013", min_primary: 29.50, max_primary: 3597.50, weight: 0.7130, threshold: 0.4030, ceiling: 2215.0, action: "CLAMP" },
+    RuleVector { rule_id: 15, stage_tag: "config_014", min_primary: 21.00, max_primary: 1541.00, weight: 0.3480, threshold: 0.7680, ceiling: 6574.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 16, stage_tag: "config_015", min_primary: 20.50, max_primary: 947.50, weight: 0.7480, threshold: 0.3090, ceiling: 6237.0, action: "DENY" },
+    RuleVector { rule_id: 17, stage_tag: "config_016", min_primary: 12.00, max_primary: 3391.00, weight: 0.3830, threshold: 0.6730, ceiling: 1095.0, action: "ALLOW" },
+    RuleVector { rule_id: 18, stage_tag: "config_017", min_primary: 11.50, max_primary: 2797.50, weight: 0.7830, threshold: 0.2140, ceiling: 758.0, action: "CLAMP" },
+    RuleVector { rule_id: 19, stage_tag: "config_018", min_primary: 3.00, max_primary: 740.00, weight: 0.4170, threshold: 0.5790, ceiling: 5116.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 20, stage_tag: "config_019", min_primary: 2.50, max_primary: 4647.50, weight: 0.8180, threshold: 0.1190, ceiling: 4779.0, action: "DENY" },
+    RuleVector { rule_id: 21, stage_tag: "config_020", min_primary: 54.00, max_primary: 2650.00, weight: 0.4520, threshold: 0.4840, ceiling: 9138.0, action: "ALLOW" },
+    RuleVector { rule_id: 22, stage_tag: "config_021", min_primary: 53.50, max_primary: 2057.50, weight: 0.8530, threshold: 0.9250, ceiling: 8800.0, action: "CLAMP" },
+    RuleVector { rule_id: 23, stage_tag: "config_022", min_primary: 45.00, max_primary: 4500.00, weight: 0.4870, threshold: 0.3890, ceiling: 3659.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 24, stage_tag: "config_023", min_primary: 44.50, max_primary: 3907.50, weight: 0.8880, threshold: 0.8300, ceiling: 3322.0, action: "DENY" },
+    RuleVector { rule_id: 25, stage_tag: "config_024", min_primary: 36.00, max_primary: 1850.00, weight: 0.5220, threshold: 0.2950, ceiling: 7680.0, action: "ALLOW" },
+    RuleVector { rule_id: 26, stage_tag: "config_025", min_primary: 35.50, max_primary: 1256.50, weight: 0.9230, threshold: 0.7350, ceiling: 7343.0, action: "CLAMP" },
+    RuleVector { rule_id: 27, stage_tag: "config_026", min_primary: 27.00, max_primary: 3700.00, weight: 0.5570, threshold: 0.2000, ceiling: 2201.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 28, stage_tag: "config_027", min_primary: 26.50, max_primary: 3106.50, weight: 0.9580, threshold: 0.6410, ceiling: 1864.0, action: "DENY" },
+    RuleVector { rule_id: 29, stage_tag: "config_028", min_primary: 18.00, max_primary: 1050.00, weight: 0.5920, threshold: 0.1050, ceiling: 6223.0, action: "ALLOW" },
+    RuleVector { rule_id: 30, stage_tag: "config_029", min_primary: 17.50, max_primary: 456.50, weight: 0.9930, threshold: 0.5460, ceiling: 5885.0, action: "CLAMP" },
+    RuleVector { rule_id: 31, stage_tag: "config_030", min_primary: 9.00, max_primary: 2900.00, weight: 0.6270, threshold: 0.9110, ceiling: 744.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 32, stage_tag: "config_031", min_primary: 8.50, max_primary: 2306.50, weight: 0.1780, threshold: 0.4510, ceiling: 9907.0, action: "DENY" },
+    RuleVector { rule_id: 33, stage_tag: "config_032", min_primary: 0.00, max_primary: 250.00, weight: 0.6620, threshold: 0.8160, ceiling: 4765.0, action: "ALLOW" },
+    RuleVector { rule_id: 34, stage_tag: "config_033", min_primary: 59.50, max_primary: 4216.50, weight: 0.2120, threshold: 0.3570, ceiling: 4428.0, action: "CLAMP" },
+    RuleVector { rule_id: 35, stage_tag: "config_034", min_primary: 51.00, max_primary: 2159.00, weight: 0.6970, threshold: 0.7210, ceiling: 8786.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 36, stage_tag: "config_035", min_primary: 42.50, max_primary: 4602.50, weight: 0.3310, threshold: 0.1860, ceiling: 3645.0, action: "DENY" },
+    RuleVector { rule_id: 37, stage_tag: "config_036", min_primary: 42.00, max_primary: 4009.00, weight: 0.7320, threshold: 0.6270, ceiling: 3308.0, action: "ALLOW" },
+    RuleVector { rule_id: 38, stage_tag: "config_037", min_primary: 33.50, max_primary: 1952.50, weight: 0.3660, threshold: 0.0910, ceiling: 7666.0, action: "CLAMP" },
+    RuleVector { rule_id: 39, stage_tag: "config_038", min_primary: 33.00, max_primary: 1359.00, weight: 0.7670, threshold: 0.5320, ceiling: 7329.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 40, stage_tag: "config_039", min_primary: 24.50, max_primary: 3802.50, weight: 0.4010, threshold: 0.8960, ceiling: 2187.0, action: "DENY" },
+    RuleVector { rule_id: 41, stage_tag: "config_040", min_primary: 24.00, max_primary: 3209.00, weight: 0.8020, threshold: 0.4370, ceiling: 1850.0, action: "ALLOW" },
+    RuleVector { rule_id: 42, stage_tag: "config_041", min_primary: 15.50, max_primary: 1151.50, weight: 0.4360, threshold: 0.8020, ceiling: 6209.0, action: "CLAMP" },
+    RuleVector { rule_id: 43, stage_tag: "config_042", min_primary: 15.00, max_primary: 559.00, weight: 0.8370, threshold: 0.3420, ceiling: 5871.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 44, stage_tag: "config_043", min_primary: 6.50, max_primary: 3001.50, weight: 0.4710, threshold: 0.7070, ceiling: 730.0, action: "DENY" },
+    RuleVector { rule_id: 45, stage_tag: "config_044", min_primary: 6.00, max_primary: 2409.00, weight: 0.8720, threshold: 0.2480, ceiling: 9893.0, action: "ALLOW" },
+    RuleVector { rule_id: 46, stage_tag: "config_045", min_primary: 57.50, max_primary: 411.50, weight: 0.5060, threshold: 0.6120, ceiling: 4751.0, action: "CLAMP" },
+    RuleVector { rule_id: 47, stage_tag: "config_046", min_primary: 57.00, max_primary: 4319.00, weight: 0.9070, threshold: 0.1530, ceiling: 4414.0, action: "QUARANTINE" },
+    RuleVector { rule_id: 48, stage_tag: "config_047", min_primary: 48.50, max_primary: 2261.50, weight: 0.5410, threshold: 0.5180, ceiling: 8772.0, action: "DENY" },
+];
